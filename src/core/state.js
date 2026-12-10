@@ -217,8 +217,11 @@ export class AnimationState {
     }
   }
 
-  /** Resets `pose` to setup, applies every track in order and updates world transforms. */
-  apply(sk, pose) {
+  /**
+   * Resets `pose` to setup, applies every track in order and updates world transforms.
+   * `adjust(pose)` may change the local pose before the world transforms (and physics) are solved.
+   */
+  apply(sk, pose, adjust = null) {
     pose.reset(sk);
     pose.physicsDelta = this.physicsDelta;
     this.physicsDelta = 0;
@@ -228,6 +231,7 @@ export class AnimationState {
       if (entry.previous) applyEntry(sk, pose, entry.previous, layer * entry.previous.alpha);
       applyEntry(sk, pose, entry, (entry.previous ? entry.mix() : 1) * (entry.track === 0 ? entry.alpha : layer));
     }
+    adjust?.(pose);
     pose.updateWorld(sk);
   }
 }
