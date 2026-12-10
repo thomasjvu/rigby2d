@@ -43,6 +43,8 @@ function makeNikkeSkeleton() {
       { name: 'face_expr', bone: 'head', attachment: null },
       { name: 'mouth_viseme', bone: 'head', attachment: null },
       { name: 'burst_fx', bone: 'chest', attachment: 'burst_fx', blend: 'additive' },
+      { name: 'think_dot_1', bone: 'head', attachment: 'think_dot', color: 'ffffff00' },
+      { name: 'think_dot_2', bone: 'head', attachment: 'think_dot', color: 'ffffff00' },
       { name: 'back_body', bone: 'root', attachment: 'back_body', color: 'ffffff00' },
       { name: 'bf_mouth_viseme', bone: 'bf_head', attachment: null, color: 'ffffff00' },
       { name: 'bf_face_expr', bone: 'bf_head', attachment: null, color: 'ffffff00' },
@@ -59,6 +61,8 @@ function makeNikkeSkeleton() {
           mouth_viseme: { mouth_e: { width: 74, height: 58 }, mouth_a: { width: 74, height: 58 }, mouth_o: { width: 74, height: 58 } },
           burst_fx: { burst_fx: { width: 384, height: 384 } },
           back_body: { back_body: { width: 864, height: 1152 } },
+          think_dot_1: { think_dot: { width: 28, height: 28 } },
+          think_dot_2: { think_dot: { width: 40, height: 40 } },
           bf_mouth_viseme: { bm_e: { width: 48, height: 44 }, bm_a: { width: 48, height: 44 }, bm_o: { width: 48, height: 44 } },
           bf_face_expr: { bk_blink: { width: 90, height: 72 } },
           back_sonic_fx: { sonic_fx: { width: 384, height: 384 } },
@@ -140,4 +144,21 @@ test('expression changes hide behind a blink, and lip-sync drives both views', (
   ctrl.play('shoot');
   assert.equal(run(0.6, { lipSync: 'mouth_a', lookX: 0.4, lookY: 0.2 }).attachment[slot('bf_mouth_viseme')], 'bm_a');
   assert.equal(nikkeVisemeForChar('o'), 'mouth_o');
+});
+
+test('thinking loops with dots that appear one by one and leave with the next animation', () => {
+  const { ctrl, slot, run } = load();
+  const alpha = (pose, name) => pose.color[slot(name)][3];
+  run(0.2);
+  ctrl.play('think');
+  const early = run(0.45);
+  assert.ok(alpha(early, 'think_dot_1') > 0.9);
+  assert.ok(alpha(early, 'think_dot_2') < 0.1);
+  assert.ok(alpha(run(0.7), 'think_dot_2') > 0.9);
+  run(6);
+  assert.equal(ctrl.currentAnim, 'think');
+  ctrl.play('talk');
+  const talking = run(0.5);
+  assert.equal(alpha(talking, 'think_dot_1'), 0);
+  assert.equal(alpha(talking, 'think_dot_2'), 0);
 });
