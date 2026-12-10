@@ -12,14 +12,14 @@ Two views live in one skeleton: a standing "lobby" drawing and a back-view "aim"
 | Standing body | `root`, `hips`, `spine`, `chest`, `neck`, `head`, `bangs`, `shoulder_l/r`, `arm_l/r`, `prop_*`, `bust_l/r`, `skirt_l/c/r` | `st_*`, `face_expr`, `mouth_viseme` |
 | Back view | `bf_hips`, `bf_torso`, `bf_head`, `bf_weapon`, `bf_glute_l/r`, `bf_skirt_l/r` | `bk_*`, `bf_face_expr`, `bf_mouth_viseme` |
 | Hair chains | `pt_<strand>_<n>`, `bf_pt_<strand>_<n>` | one mesh per view |
-| Effects | | `burst_fx*`, `back_sonic_fx`, `reload_fx` (additive, hidden) |
+| Effects | | `burst_fx*`, `back_sonic_fx`, `reload_fx` (additive, hidden), `think_*` (thought dots, hidden, ordered from the head outwards) |
 
 Attachments: `face_blink`, `face_happy`, `face_wink`; `bk_blink`; mouths `mouth_e/a/o/smile/happy`
 and `bm_e/a/o`.
 
 ## Animations
 
-`idle`, `talk`, `happy`, `wink`, `burst` (standing) and `aim`, `shoot`, `reload` (back view).
+`idle`, `talk`, `think`, `happy`, `wink`, `burst` (standing) and `aim`, `shoot`, `reload` (back view).
 `_blink_loop` runs on track 2.
 
 ## Controller

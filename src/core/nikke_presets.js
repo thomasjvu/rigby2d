@@ -25,10 +25,11 @@ export const NIKKE_ANIMATION_NAMES = [
   'burst',
   'happy',
   'wink',
+  'think',
 ];
 
 export const NIKKE_VISEMES = [null, 'mouth_e', 'mouth_a', 'mouth_o'];
-export const NIKKE_LOOPING_ANIMS = new Set(['idle', 'talk', 'aim', 'shoot', 'happy']);
+export const NIKKE_LOOPING_ANIMS = new Set(['idle', 'talk', 'aim', 'shoot', 'happy', 'think']);
 export const NIKKE_BACK_ANIMS = new Set(['aim', 'shoot', 'reload']);
 
 // Asymmetric bezier curves for breathing and follow-through
@@ -77,7 +78,7 @@ function findBonesByRole(skeleton) {
 }
 
 function findSlotsByRole(skeleton) {
-  const out = { standing: [], back: [], face: [], backFace: [], mouth: [], backMouth: [], burstFx: [], sonicFx: [], reloadFx: [] };
+  const out = { standing: [], back: [], face: [], backFace: [], mouth: [], backMouth: [], burstFx: [], sonicFx: [], reloadFx: [], thinkFx: [] };
   const kinds = [
     ['face', /^(face_?expr|expression|face_?overlay|eyes_?expr)$/i],
     ['backFace', /^(bf_face_?expr|back_?face)$/i],
@@ -85,6 +86,7 @@ function findSlotsByRole(skeleton) {
     ['mouth', /^(mouth_?viseme|mouth|lipsync)$/i],
     ['sonicFx', /^(back_?sonic_?fx|back_?muzzle_?fx|sonic_?fx|muzzle_?fx)$/i],
     ['reloadFx', /^reload_?fx$/i],
+    ['thinkFx', /^think_/i],
     ['burstFx', /(burst_?fx|sparkle|aura)/i],
     ['back', /^(back_?(body|fire|combat|arm|head|torso|skirt|legs|shirt|neck|bangs|ponytail|pt_|hair)|bk_)/i],
     ['standing', /^(st_|body|ponytail_?back|pt_|arm_?megaphone|arm_|hair|bangs|head|neck|torso|shirt|skirt|legs|portrait)/i],
@@ -553,6 +555,35 @@ function buildWink(roles, slots) {
 }
 
 /**
+ * Waiting for an answer: idle breathing with the head tilted, a long closed-eyes ponder, and
+ * thought dots (`think_*` slots, in order from the head outwards) that appear one by one.
+ */
+function buildThink(roles, slots) {
+  const d = 3.4;
+  const anim = new Animation('think', d);
+  applyStanceAlpha(anim, slots, 'standing', d);
+  hideBurstFx(anim, slots, d);
+
+  for (const b of roles.torso) {
+    addCycle(anim, b, 'translateY', d, 0.0, 2.0, 1.5);
+    addCycle(anim, b, 'scaleY', d, 1.0, 1.007, 1.5);
+    addCycle(anim, b, 'rotate', d, -0.8, -1.4, 1.7);
+  }
+  roles.bust.forEach((b) => addLaggedCycle(anim, b, 'translateY', d, -0.2, 1.2, 0.24));
+  for (const b of roles.head) addCycle(anim, b, 'rotate', d, -5.0, -6.8, 1.8);
+  roles.armL.forEach((b, idx) => addLaggedCycle(anim, b, 'rotate', d, -0.6 - idx * 0.2, 0.6 + idx * 0.2, 0.28));
+  for (const b of roles.weapon) addLaggedCycle(anim, b, 'rotate', d, -0.8, 0.8, 0.38);
+
+  addBlinks(anim, slots, [[1.5, 2.5]], d);
+  for (const { index } of slots.mouth) addSlotAttachments(anim, index, [[0, null]]);
+  slots.thinkFx.forEach(({ index }, i) => {
+    const from = 0.2 + i * 0.4;
+    addSlotAlpha(anim, index, [[0, 0], [from, 0], [from + 0.25, 1, EASE_OUT], [2.9, 1], [d, 0, EASE_IN]]);
+  });
+  return anim;
+}
+
+/**
  * VRM-Style Strand-by-Strand SpringBone Physics!
  * Instead of rubber sine-wave keyframes, each individual hair strand has distinct stiffness,
  * damping, and mass so strands drift and settle past each other organically like real silk.
@@ -653,6 +684,7 @@ export function generateNikkeAnimations(skeleton) {
     buildBurst(roles, slots),
     buildHappy(roles, slots),
     buildWink(roles, slots),
+    buildThink(roles, slots),
     buildBlinkLoop(slots),
   ];
 }
