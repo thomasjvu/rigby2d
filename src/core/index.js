@@ -33,3 +33,17 @@ export { parseAtlas, writeAtlas, regionPlacement } from './atlas.js';
 export { isSkeletonBinary, readSkeletonBinary } from './binary.js';
 export { atlasLookup, imageLookup, drawSkeletonGeometry, geometryCache, regionEntry, QUAD } from './draw.js';
 export { ScenePlayer, loadScene, readSceneManifest, sceneDrawList, actorSlots } from './scene.js';
+export {
+  NIKKE_ANIMATION_NAMES,
+  NIKKE_VISEMES,
+  NIKKE_LOOPING_ANIMS,
+  NIKKE_BACK_ANIMS,
+  NikkeController,
+  generateNikkeAnimations,
+  applyNikkeAnimations,
+  applyNikkePhysics,
+  applyNikkePreset,
+  applyNikkeLookAt,
+  applyNikkeLipSync,
+  nikkeVisemeForChar,
+} from './nikke_presets.js';
